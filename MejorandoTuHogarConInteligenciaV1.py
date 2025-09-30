@@ -1,4 +1,7 @@
+
 """clase que genera objetos """
+
+import math
 
 ambientes=[] #lista para guardar los ambientes creados (Objetos)
 
@@ -66,7 +69,9 @@ class Hogar():
         "7. SALIR")
         print("---------------------------------------------------------")
 
-    def conjuntoMateriales(self):
+    def conjuntoMateriales(self, parametro):
+
+        #--------------conjuntos----------------------------
 
         materiales={"ecologicos": {"pintura": {"pintura al agua"}, #dic ecologico y convencional
         "empapelado": {"papel reciclado"},
@@ -79,23 +84,82 @@ class Hogar():
 
         ecologicos=materiales["ecologicos"]
         convencionales=materiales["convencionales"]
-        print("---------------------------------------------------------")
-        print("Conjunto de materiales disponibles:")
-        print("")
-        print("Materiales ecológicos:")
-        print("")
-        for clave, valor in ecologicos.items():
-            print(f"- {clave}: {', '.join(valor)}")
-        print("")
-        print("Materiales convencionales:")
-        
-        for clave, valor in convencionales.items():
-            print(f"- {clave}: {', '.join(valor)}")
-        print("---------------------------------------------------------")
 
+        #--------------union de conjuntos-------------
+        unirConjunto=set() #conjunto vacio
+        if parametro == 1:      #pintura
+            
+            for tipo in materiales:
+                unirConjunto |= materiales[tipo]["pintura"]  #Union del conjunto ecologicos y convencionales 
+            return unirConjunto
+
+        if parametro == 2:      #ceramicos
+            for tipo in materiales:
+                unirConjunto |= materiales[tipo]["ceramicos"]  #Union del conjunto ecologicos y convencionales 
+            return unirConjunto
+    
+        if parametro == 3:      #empapelado
+            for tipo in materiales:
+                unirConjunto |= materiales[tipo]["empapelado"]  #Union del conjunto ecologicos y convencionales 
+            return unirConjunto
+
+    
 
 
     
+
+
+    def areaParedes(self):
+        #se restan las areas de las ventanas y las puertas
+        return 2 * self._alto * (self._largo + self._ancho) - (self.puertas + self.ventanas)
+    
+    def manosDePintura(self, manos, area, rendimiento=10): #rendimiento por defecto 10 L x m2
+        
+        #----------función (area)=area/rendimiento------------
+
+        litrosPorMano= area / rendimiento
+        #----------generar sucesion manos por litro------------
+        #litros de pintura por capas, sucesion aritmética
+
+        sucesion=[]
+
+        for i in range(manos):
+            sucesion.append(litrosPorMano)
+
+        totalPintura=int(sum(sucesion))
+        
+        return sucesion, totalPintura
+
+
+    def colocacionCeramicos(self, ladoCeramico=0.6, cantCaja=4):
+
+        areaPiso= (self._largo * self._ancho)
+        areaCeramicos= (ladoCeramico * ladoCeramico  )  
+
+        #------------------vectores filas y columnas----------------
+
+        columnas= math.ceil(self._largo / ladoCeramico)
+        filas=math.ceil(self._ancho / ladoCeramico)
+        total=filas * columnas
+
+        #------------funcion Cajas -------------
+        cajas= math.ceil(total / cantCaja)
+
+        return total , cajas
+    
+    def colocacionPapel(self,anchoRollo=0.53, largoRollo=10): #valores por defecto rollo 0.53 * 10 largo
+
+        #funcion area pared
+        areaPared=self.areaParedes() 
+        areaPorRollo= anchoRollo * largoRollo
+        totalRollos= math.ceil(areaPared / areaPorRollo)
+
+        return areaPared, totalRollos
+
+
+                    
+
+
 
        
 
@@ -107,20 +171,42 @@ class Hogar():
 
         
             if opcionMenuPrincipal == 1:
-                self.conjuntoMateriales()
+
+                self.areaParedes()
+                valor=self.conjuntoMateriales(opcionMenuPrincipal)
+                print("")
+                print(f"Tipos de pinturas disponibles ecológicas y convencionales: {valor} ")
+                valorManos=int(input("Cuántas manos de pintura necesita aplicar? "))
+                sucesion, total=self.manosDePintura(valorManos,self.areaParedes())
+                print("Litros por cada mano:", sucesion)
+                print("Total de pintura:", total, "L")
+                
             if opcionMenuPrincipal == 2:
-                "2. Calcular materiales para colocar cerámicos \n" 
+
+                totalCeramicos, totalCajas=self.colocacionCeramicos()
+                valor=self.conjuntoMateriales(opcionMenuPrincipal)
+                print("")
+                print(f"Tipos de ceramicos disponibles ecológicas y convencionales: {valor} ")
+                print(f"Total de ceramicos: {totalCeramicos}")
+                print(f"Total de cajas necesarias: {totalCajas}")                
+                
             if opcionMenuPrincipal == 3:
-                "3. Calcular materiales para empapelar\n"
+
+                areaEmpapelar, totalRollos=self.colocacionPapel()
+                valor=self.conjuntoMateriales(opcionMenuPrincipal)
+                print("")
+                print(f"Tipos de empapelados disponibles ecológicas y convencionales: {valor} ")
+                print(f"Area a empapelar: {areaEmpapelar}")
+                print(f"Cantidad de rollos: {totalRollos}")  
+
             if opcionMenuPrincipal == 4:
                 "4. Recomendaciones para evitar desperdicios\n"
             if opcionMenuPrincipal == 5:
                 "5. Información sobre uso responsable de los recursos\n"
             if opcionMenuPrincipal == 6:
-                nuevoAmbiente=crearAmbiente()
-                
+                return crearAmbiente()               
             if opcionMenuPrincipal == 7:
-                break
+                return "SALIR"
             
 
 
@@ -138,9 +224,15 @@ class Hogar():
         
 print("Matemática y Lógica en acción: Mejorando tu hogar con inteligencia")    
 
-hogarNuevo=crearAmbiente()
-hogarNuevo.menu2()
 
 
-            
-        
+
+hogarActual = crearAmbiente()
+
+while True:
+    nuevoAmbiente = hogarActual.menu2()
+    if nuevoAmbiente == "SALIR":
+        print("Gracias por usar la aplicación. ¡Hasta luego!")
+        break
+    elif nuevoAmbiente:  # Se creó un nuevo ambiente
+        hogarActual = nuevoAmbiente
